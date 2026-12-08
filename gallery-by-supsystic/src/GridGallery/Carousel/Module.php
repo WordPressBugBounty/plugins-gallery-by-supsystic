@@ -692,6 +692,37 @@ class GridGallery_Carousel_Module extends RscSgg_Mvc_Module
    * @param int $galleryId
    * @return array
    */
+  /**
+   * The photos in the order set on the Images page (their positions and Sort By), the way a classic gallery shows
+   * them. A photo without a saved position keeps its place after the others.
+   * @param object $gallery
+   * @return array
+   */
+  protected function orderedPhotos($gallery)
+  {
+    $photos = array_values($gallery->photos);
+    if (count($photos) < 2 || !class_exists('GridGallery_Photos_Model_Position')) {
+      return $photos;
+    }
+    $model = new GridGallery_Photos_Model_Position();
+    $positions = [];
+    foreach ((array) $model->getPositions('gallery', (int) $gallery->id) as $row) {
+      if (is_object($row) && isset($row->photo_id)) {
+        $positions[(int) $row->photo_id] = (int) $row->position;
+      }
+    }
+    foreach ($photos as $index => $photo) {
+      if (is_object($photo)) {
+        $photo->position = isset($photo->id, $positions[(int) $photo->id]) ? $positions[(int) $photo->id] : 1000000 + $index;
+      }
+    }
+    $stored = $this->settingsModel()->get((int) $gallery->id);
+    $sort = $stored && is_array($stored->data) && isset($stored->data['sort']) && is_array($stored->data['sort']) ? $stored->data['sort'] + ['sortby' => '', 'sortto' => ''] : null;
+    $sorted = $model->sort($photos, $sort);
+
+    return is_array($sorted) && count($sorted) === count($photos) ? array_values($sorted) : $photos;
+  }
+
   protected function photoSlides($galleryId)
   {
     $galleries = $this->getEnvironment()->getModule('galleries');
@@ -702,6 +733,7 @@ class GridGallery_Carousel_Module extends RscSgg_Mvc_Module
     if (!$gallery || empty($gallery->photos) || !is_array($gallery->photos)) {
       return [];
     }
+    $gallery->photos = $this->orderedPhotos($gallery);
     if (method_exists($galleries, 'applyEcommerceAccess')) {
       $galleries->applyEcommerceAccess($gallery);
     }
@@ -986,7 +1018,7 @@ class GridGallery_Carousel_Module extends RscSgg_Mvc_Module
   public function enqueueFrontAssets($products = false, $lightbox = false)
   {
     $url = $this->engineUrl();
-    $version = $this->getEnvironment()->getConfig()->get('plugin_version') . '-sl-27';
+    $version = $this->getEnvironment()->getConfig()->get('plugin_version') . '-sl-28';
     wp_enqueue_style('sgg-swiper', $url . '/vendor/swiper/swiper-bundle.min.css', [], '14.3.0');
     wp_enqueue_style('sgg-sliders', $url . '/css/sliders.css', ['sgg-swiper'], $version);
     wp_enqueue_script('sgg-swiper', $url . '/vendor/swiper/swiper-bundle.min.js', [], '14.3.0', true);

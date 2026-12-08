@@ -2603,9 +2603,6 @@ msgstr "No ha guardado los cambios ¿Está seguro que desea salir sin guardar?"
 msgid "Your host does not support the minimum requirements:"
 msgstr "Su hosting no soporta los requerimientos mínimos:"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "Su mensaje fue correctamente enviado. Le contactaremos dentro de poco."
-
 msgid "Your premium support is expired in ' ~ days ~ ' days"
 msgstr "Su soporte premium vence en' ~ days ~ ' días"
 

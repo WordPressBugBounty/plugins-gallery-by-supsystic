@@ -24,6 +24,9 @@
                         <button class="button group_button" id="delete-group" disabled>
                             <i class="fa fa-fw fa-trash"></i>{{ environment.translate('Delete selected') }}
                         </button>
+                        <button type="button" class="button group_button" id="sgg-bulk-open" aria-haspopup="dialog">
+                            <i class="fa fa-fw fa-magic"></i>{{ environment.translate('Apply settings') }}
+                        </button>
 
                         <div class="gg-galleries-search">
                             <input type="search" id="gg-galleries-search" placeholder="{{ translate('Search galleries…') }}">
@@ -48,6 +51,14 @@
                             </select>
                         </div>
                     </div>
+                </div>
+
+                <div class="sgg-bulk-undo" id="sgg-bulk-undo" role="status"{% if not bulkUndo %} hidden{% endif %}
+                     data-token="{{ bulkUndo ? bulkUndo.token : '' }}">
+                    <i class="fa fa-history" aria-hidden="true"></i>
+                    <span class="sgg-bulk-undo-text">{% if bulkUndo %}{{ (bulkUndo.count == 1 ? translate('Settings of 1 gallery were replaced with those of "%2$s" (%3$s).') : translate('Settings of %1$s galleries were replaced with those of "%2$s" (%3$s).'))|format(bulkUndo.count, bulkUndo.source.title, bulkUndo.date) }}{% endif %}</span>
+                    <button type="button" class="button button-small" data-bulk="undo">{{ translate('Undo') }}</button>
+                    <button type="button" class="button-link" data-bulk="keep">{{ translate('Keep the changes') }}</button>
                 </div>
 
                 <table id="galleries" class="gg-galleries-table">
@@ -114,6 +125,106 @@
     {% endmacro %}
 
 
+
+    {% set bulkL10n = {
+        'types': {'gallery': translate('Gallery'), 'carousel': translate('Carousel'), 'slider': translate('Slider')},
+        'groups': {'gallery': translate('Galleries'), 'carousel': translate('Carousels'), 'slider': translate('Sliders')},
+        'choose': translate('Choose…'),
+        'noPresets': translate('No saved presets yet. Save one in the settings of a gallery: Save as preset.'),
+        'sourceType': translate('Type: %s. Only galleries of this type get its settings.'),
+        'selectedCount': translate('%s selected on this page'),
+        'noneSelected': translate('Tick galleries in the list first'),
+        'allCount': translate('%s galleries in total'),
+        'allCount1': translate('1 gallery in total'),
+        'planApply': translate('%s galleries get these settings.'),
+        'planApply1': translate('One gallery gets these settings.'),
+        'planNone': translate('No gallery gets these settings.'),
+        'planSkip': translate('%s skipped:'),
+        'reasonType': translate('another type (%s)'),
+        'reasonSource': translate('the source itself'),
+        'reasonMissing': translate('not found'),
+        'reasonError': translate('could not be saved'),
+        'applyN': translate('Apply to %s galleries'),
+        'applyN1': translate('Apply to 1 gallery'),
+        'apply': translate('Apply'),
+        'running': translate('Applying settings: %1$s of %2$s'),
+        'doneTitle': translate('Done'),
+        'done': translate('Settings of %s galleries were replaced.'),
+        'done1': translate('Settings of 1 gallery were replaced.'),
+        'undoing': translate('Undoing: %s left'),
+        'undone': translate('Undone: %s galleries have their settings back.'),
+        'undone1': translate('Undone: 1 gallery has its settings back.'),
+        'undoChanged': translate('%s galleries were changed after the apply and kept their settings.'),
+        'undoChanged1': translate('1 gallery was changed after the apply and kept its settings.'),
+        'undoBar': translate('Settings of %1$s galleries were replaced with those of "%2$s" (%3$s).'),
+        'undoBar1': translate('Settings of 1 gallery were replaced with those of "%2$s" (%3$s).'),
+        'justNow': translate('just now'),
+        'failed': translate('Something went wrong. Nothing more was changed; you can undo what was applied.'),
+        'leave': translate('Settings are being applied. Leave the page anyway?'),
+        'close': translate('Close'),
+    } %}
+    <div class="sgg-bulk" id="sgg-bulk" hidden data-l10n="{{ bulkL10n|json_encode|e('html_attr') }}">
+        <div class="sgg-bulk-backdrop" data-bulk="close"></div>
+        <div class="sgg-bulk-dialog" role="dialog" aria-modal="true" aria-labelledby="sgg-bulk-title" aria-describedby="sgg-bulk-lead" tabindex="-1">
+            <header class="sgg-bulk-head">
+                <span class="sgg-bulk-icon" aria-hidden="true"><i class="fa fa-magic"></i></span>
+                <div>
+                    <h2 id="sgg-bulk-title">{{ translate('Apply settings') }}</h2>
+                    <p id="sgg-bulk-lead">{{ translate('Give many galleries the look of one gallery or saved preset in one step.') }}</p>
+                </div>
+                <button type="button" class="sgg-bulk-x" data-bulk="close" aria-label="{{ translate('Close') }}"><i class="fa fa-times" aria-hidden="true"></i></button>
+            </header>
+
+            <div class="sgg-bulk-body" data-step="form">
+                <section class="sgg-bulk-step">
+                    <h3><span class="sgg-bulk-num">1</span>{{ translate('Copy the settings of') }}</h3>
+                    <div class="sgg-bulk-seg" role="radiogroup" aria-label="{{ translate('Copy the settings of') }}">
+                        <label><input type="radio" name="sgg-bulk-kind" value="gallery" checked><span>{{ translate('A gallery') }}</span></label>
+                        <label><input type="radio" name="sgg-bulk-kind" value="preset"><span>{{ translate('A saved preset') }}</span></label>
+                    </div>
+                    <label class="screen-reader-text" for="sgg-bulk-source">{{ translate('Gallery or preset') }}</label>
+                    <select id="sgg-bulk-source" class="sgg-bulk-select"></select>
+                    <p class="sgg-bulk-hint" id="sgg-bulk-source-hint"></p>
+                </section>
+
+                <section class="sgg-bulk-step">
+                    <h3><span class="sgg-bulk-num">2</span>{{ translate('Apply them to') }}</h3>
+                    <div class="sgg-bulk-choices" role="radiogroup" aria-label="{{ translate('Apply them to') }}">
+                        <label class="sgg-bulk-choice">
+                            <input type="radio" name="sgg-bulk-scope" value="selected">
+                            <span><strong>{{ translate('Selected galleries') }}</strong><small data-count="selected"></small></span>
+                        </label>
+                        <label class="sgg-bulk-choice">
+                            <input type="radio" name="sgg-bulk-scope" value="all">
+                            <span><strong>{{ translate('All galleries') }}</strong><small data-count="all"></small></span>
+                        </label>
+                    </div>
+                    <div class="sgg-bulk-plan" id="sgg-bulk-plan" aria-live="polite"></div>
+                </section>
+
+                <section class="sgg-bulk-note">
+                    <p><i class="fa fa-check" aria-hidden="true"></i><span><strong>{{ translate('Copied:') }}</strong> {{ translate('layout, sizes, thumbnails, captions, icons, effects, lightbox, buttons, pagination and the rest of the look.') }}</span></p>
+                    <p><i class="fa fa-lock" aria-hidden="true"></i><span><strong>{{ translate('Kept in every gallery:') }}</strong> {{ translate('its images and their order, title, type, categories, attributes, posts and pages, products and sales.') }}</span></p>
+                    <p><i class="fa fa-undo" aria-hidden="true"></i><span>{{ translate('The whole apply can be undone in one click.') }}</span></p>
+                </section>
+            </div>
+
+            <div class="sgg-bulk-body" data-step="run" hidden>
+                <div class="sgg-bulk-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+                <p class="sgg-bulk-status" aria-live="polite"></p>
+            </div>
+
+            <div class="sgg-bulk-body" data-step="done" hidden>
+                <div class="sgg-bulk-result" aria-live="polite"></div>
+            </div>
+
+            <footer class="sgg-bulk-foot">
+                <button type="button" class="button" data-bulk="close" data-show="form done">{{ translate('Cancel') }}</button>
+                <button type="button" class="button" data-bulk="undo" data-show="done" hidden><i class="fa fa-undo" aria-hidden="true"></i> {{ translate('Undo') }}</button>
+                <button type="button" class="button button-primary" data-bulk="apply" data-show="form" disabled>{{ translate('Apply') }}</button>
+            </footer>
+        </div>
+    </div>
 
     {% import '@galleries/shortcode/import.twig' as importTypes %}
     <div id="importDialog" title="{{ translate('Select source to import from') }}" style="display: none;">

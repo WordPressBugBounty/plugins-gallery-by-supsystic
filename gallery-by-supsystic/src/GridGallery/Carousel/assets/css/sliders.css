@@ -722,15 +722,24 @@ a.sgg-sl-layer:focus-visible {
   overflow: hidden;
   border-radius: var(--sgg-sl-radius, 12px);
 }
-.sgg-sl-compare-img {
+/* Two classes: a theme rule such as ".entry-content :where(img) { height: auto }" printed after this file must not
+   give the After photo another size than the Before one (.sgg-sl-media img) */
+.sgg-sl-compare .sgg-sl-compare-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
+  max-height: none;
   margin: 0;
   object-fit: var(--sgg-sl-fit, cover);
   clip-path: inset(0 0 0 var(--sgg-cmp, 50%));
+}
+/* The Framed style draws an 8px border around the Before photo (on .sgg-sl-media, a sibling of the comparison): the
+   After photo lies inside the same border */
+.sgg-sl-preset-framed .sgg-sl-compare {
+  inset: 8px;
+  border-radius: max(0px, calc(var(--sgg-sl-radius, 12px) - 8px));
 }
 .sgg-sl-compare-line {
   position: absolute;

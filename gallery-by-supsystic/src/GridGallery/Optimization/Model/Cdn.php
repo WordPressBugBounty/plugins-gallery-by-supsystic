@@ -108,25 +108,25 @@ class GridGallery_Optimization_Model_Cdn extends RscSgg_Mvc_Model
   public function save($params)
   {
     if (isset($params['gallery_id']) && isset($params['last_transfer_date']) && isset($params['service_code']) && isset($params['size'])) {
-      // check for record Exists
-      $querySel = $this->getQueryBuilder()->select('gallery_id')->from($this->table)->where('gallery_id', '=', (int) $params['gallery_id']);
-      $cdnRecords = $this->db->get_results($querySel->build());
-
-      if (count($cdnRecords) > 0) {
-        // update
-        $gallery_id = $params['gallery_id'];
-        unset($params['gallery_id']);
-
-        $queryUpdate = $this->getQueryBuilder()->update($this->table)->fields(array_keys($params))->values(array_values($params))->where('gallery_id', '=', (int) $gallery_id);
-
-        $res = $this->db->query($queryUpdate->build());
-        return true;
-      } else {
-        // insert
-        $queryInsert = $this->getQueryBuilder()->insertInto($this->table)->fields(array_keys($params))->values(array_values($params));
-
-        return $this->db->query($queryInsert->build());
+      // The query builder only puts quotes around a value: the values go to the database through
+      // $wpdb->insert / update, each with its type (the service code is a key such as "keycdn")
+      $galleryId = (int) $params['gallery_id'];
+      if ($galleryId < 1) {
+        return false;
       }
+      $row = [
+        'last_transfer_date' => (string) $params['last_transfer_date'],
+        'service_code' => sanitize_key((string) $params['service_code']),
+        'size' => max(0, (int) $params['size']),
+      ];
+      $formats = ['%s', '%s', '%d'];
+
+      if ($this->isGalleryTransfer($galleryId)) {
+        $this->db->update($this->table, $row, ['gallery_id' => $galleryId], $formats, ['%d']);
+        return true;
+      }
+
+      return $this->db->insert($this->table, ['gallery_id' => $galleryId] + $row, array_merge(['%d'], $formats));
     }
     return false;
   }

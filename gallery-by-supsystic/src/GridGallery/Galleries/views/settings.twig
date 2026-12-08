@@ -290,17 +290,25 @@
 	<input type="hidden" id="ggMsgProWipeConfirm" value="{{ translate('Save anyway') }}"/>
 	<input type="hidden" id="ggMsgProWipeBlocked" value="{{ translate('Settings were not saved: your Pro license is inactive and this gallery already has Pro options configured. Confirm in the dialog if you want to overwrite them, or reactivate your license first.') }}"/>
 
-	<div id="ggCloneModalWndId" style="display: none;">
-		<label for="ggCloneTypeSelector">{{ translate('Select clone type:') }}</label>
-		{{ form.select(
-			'CloneTypeSelector', {
-				'0': translate('Select clone type'),
-				'1': translate('Clone with images'),
-				'2': translate('Clone without images'),
-			},
-			0,
-			{ 'style': 'width: auto;', 'id': 'ggCloneTypeSelector' })
-		}}
+	<div id="ggCloneModalWndId" class="sgg-clone-dialog" style="display: none;" title="{{ translate('Clone gallery') }}" data-ok="{{ translate('Clone') }}" data-cancel="{{ translate('Cancel') }}">
+		<p class="sgg-clone-intro">{{ translate('A new gallery is made from "%s". This gallery stays as it is.')|format(gallery.title) }}</p>
+		<fieldset class="sgg-clone-options">
+			<legend class="screen-reader-text">{{ translate('Select clone type:') }}</legend>
+			<label class="sgg-clone-option">
+				<input type="radio" name="ggCloneType" value="1">
+				<span class="sgg-clone-option-text">
+					<strong>{{ translate('Clone with images') }}</strong>
+					<small>{{ translate('The same images in the same order, with all settings.') }}</small>
+				</span>
+			</label>
+			<label class="sgg-clone-option">
+				<input type="radio" name="ggCloneType" value="2">
+				<span class="sgg-clone-option-text">
+					<strong>{{ translate('Clone without images') }}</strong>
+					<small>{{ translate('An empty gallery with all settings of this one, ready for other images.') }}</small>
+				</span>
+			</label>
+		</fieldset>
 	</div>
 
 {% endblock %}

@@ -13,7 +13,6 @@ class GridGallery_Overview_Module extends RscSgg_Mvc_Module
     // Client ID
     $config->add('post_id', 637);
     $config->add('post_url', 'https://supsystic.com/news/main.html');
-    $config->add('mail', 'support@supsystic.zendesk.com');
 
     $prefix = $config->get('hooks_prefix');
 
@@ -32,6 +31,9 @@ class GridGallery_Overview_Module extends RscSgg_Mvc_Module
       if (!$this->getEnvironment()->isPro()) {
         $ui->asset->enqueue('styles', [$this->getLocationUrl() . '/assets/css/pro-offer.css']);
         $ui->asset->enqueue('scripts', [$this->getLocationUrl() . '/assets/js/pro-offer.js']);
+        // Shared Supsystic pricing component: the plans, their renewal and the Bundle
+        $ui->asset->enqueue('styles', [$this->getLocationUrl() . '/assets/pricing/sup-pricing.css']);
+        $ui->asset->enqueue('scripts', [$this->getLocationUrl() . '/assets/pricing/sup-pricing.js']);
       }
     }
   }

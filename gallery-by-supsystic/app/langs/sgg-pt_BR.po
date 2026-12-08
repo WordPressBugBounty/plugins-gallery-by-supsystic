@@ -1010,9 +1010,6 @@ msgstr "Fazer upload de suas imagens da biblioteca de m�dia do Instagram"
 msgid "Upload from Instagram"
 msgstr "Fazer upload do Instagram"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr ""
-
 msgid "Step-by-step Tutorial"
 msgstr ""
 

@@ -1007,9 +1007,6 @@ msgstr "Laad je beelden in van je Instagram mediabibliotheek"
 msgid "Upload from Instagram"
 msgstr "Laad op vannuit Instagram"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr ""
-
 msgid "Step-by-step Tutorial"
 msgstr ""
 

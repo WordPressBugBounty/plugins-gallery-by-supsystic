@@ -187,6 +187,7 @@ class GridGallery_Galleries_Module extends GridGallery_Core_Module
     $environment = $this->getEnvironment();
     if ($environment->isAction('index')) {
       $cssList[] = $this->getLocationUrl() . '/assets/css/grid-gallery.galleries.list.css';
+      $cssList[] = $this->getLocationUrl() . '/assets/css/gallery.bulk-settings.css';
     }
     if ($environment->isAction('settings')) {
       $cssList[] = $this->getLocationUrl() . '/assets/css/grid-gallery.galleries.settings-ui.css';
@@ -247,6 +248,7 @@ class GridGallery_Galleries_Module extends GridGallery_Core_Module
 
     if ($environment->isAction('index')) {
       $jsList[] = $this->getLocationUrl() . '/assets/js/gallery.index.js';
+      $jsList[] = $this->getLocationUrl() . '/assets/js/gallery.bulk-settings.js';
     }
     $ecommerceModule = $environment->getModule('ecommerce');
     if ($ecommerceModule && $environment->isAction('settings')) {

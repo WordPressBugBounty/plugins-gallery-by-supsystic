@@ -8,59 +8,34 @@
  */
 class GridGallery_Overview_Controller extends GridGallery_Core_BaseController
 {
-  public function requireNonces()
-  {
-    return ['sendMailAction'];
-  }
   /**
    * @param RscSgg_Http_Request $request
    */
   public function indexAction(RscSgg_Http_Request $request)
   {
-    $serverSettings = $this->getServerSettings();
-    $config = $this->getEnvironment()->getConfig();
-    global $current_user;
-
     return $this->response('@overview/index.twig', [
-      'serverSettings' => $serverSettings,
-      'contactForm' => [
-        'name' => $current_user->user_firstname,
-        'email' => $current_user->user_email,
-        'website' => get_bloginfo('url'),
-      ],
+      'serverSettings' => $this->getServerSettings(),
+      'pricing' => $this->getPricing(),
     ]);
   }
 
   /**
-   * @param RscSgg_Http_Request $request
+   * The PRO plans with their renewal and the Bundle under them: the shared Supsystic pricing component
+   * (assets/pricing, prices and pids in its configs), shown while PRO is not installed.
+   * @return string
    */
-  public function sendMailAction(RscSgg_Http_Request $request)
+  protected function getPricing()
   {
-    $mail = $request->post['route']['data'];
-
-    $headers = ['Content-Type: text/html; charset=UTF-8', 'From: ' . $mail['name'] . ' <' . $mail['email'] . '>'];
-
-    $message = ['Name: ' . $mail['name'], 'E-mail: ' . $mail['email'], 'Website: ' . $mail['website'], 'Subject: ' . $mail['subject'], 'Topic: ' . str_replace('_', ' ', ucfirst($mail['question'])), 'Мessage: ' . $mail['message']];
-    $message = implode('<br>', $message);
-
-    $config = $this->getEnvironment()->getConfig();
-
-    wp_mail($config['mail'], $mail['subject'], $message, $headers);
-
-    $response = [
-      'success' => true,
-      'message' => $this->translate('Your message successfully send. We contact you soon.'),
-    ];
-
-    $errors = $this->getMailErrors();
-    if (!empty($errors)) {
-      $response = [
-        'success' => false,
-        'message' => $errors[0],
-      ];
+    if ($this->getEnvironment()->isPro()) {
+      return '';
     }
+    $dir = $this->getEnvironment()->getModule('overview')->getLocation() . '/assets/pricing';
+    if (!is_file($dir . '/sup-pricing.php')) {
+      return '';
+    }
+    require_once $dir . '/sup-pricing.php';
 
-    return $this->response(RscSgg_Http_Response::AJAX, $response);
+    return function_exists('sup_pr_render_file') ? sup_pr_render_file($dir . '/configs/gg.json', ['tier' => 1]) : '';
   }
 
   /**
@@ -86,19 +61,5 @@ class GridGallery_Overview_Controller extends GridGallery_Core_BaseController
       'PHP XML Support' => ['value' => extension_loaded('libxml') ? 'Yes' : 'No', 'error' => !extension_loaded('libxml')],
       'PHP CURL Support' => ['value' => extension_loaded('curl') ? 'Yes' : 'No', 'error' => !extension_loaded('curl')],
     ];
-  }
-
-  /**
-   * @return mail send error
-   */
-  protected function getMailErrors()
-  {
-    global $ts_mail_errors;
-
-    if (!isset($ts_mail_errors)) {
-      $ts_mail_errors = [];
-    }
-
-    return $ts_mail_errors;
   }
 }

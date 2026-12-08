@@ -458,8 +458,8 @@ class GridGallery_Optimization_Controller extends GridGallery_Core_BaseControlle
     $isSuccess = false;
     $route = $request->post->get('route');
 
-    if (isset($route['data']['serviceCode']) && count($route['data']) > 1) {
-      $serviceCode = $route['data']['serviceCode'];
+    if (isset($route['data']['serviceCode']) && is_scalar($route['data']['serviceCode']) && count($route['data']) > 1) {
+      $serviceCode = sanitize_key((string) $route['data']['serviceCode']);
       unset($route['data']['serviceCode']);
       $isRestore = $route['data']['isRestore'];
       unset($route['data']['isRestore']);
@@ -501,17 +501,18 @@ class GridGallery_Optimization_Controller extends GridGallery_Core_BaseControlle
     $route = $request->post->get('route');
     $addedGall = [];
 
-    if (isset($route['data']) && isset($route['data']['gallery-obj']) && count($route['data']['gallery-obj'])) {
-      $serviceCode = isset($route['data']['serviceCode']) ? $route['data']['serviceCode'] : null;
+    if (isset($route['data']) && isset($route['data']['gallery-obj']) && is_array($route['data']['gallery-obj']) && count($route['data']['gallery-obj'])) {
+      $serviceCode = isset($route['data']['serviceCode']) && is_scalar($route['data']['serviceCode']) ? sanitize_key((string) $route['data']['serviceCode']) : null;
 
       foreach ($route['data']['gallery-obj'] as $galleryId => $gallInfo) {
-        if (isset($gallInfo['size'])) {
+        $galleryId = (int) $galleryId;
+        if ($galleryId > 0 && is_array($gallInfo) && isset($gallInfo['size']) && is_scalar($gallInfo['size'])) {
           $cdnModel = $this->getModel('cdn');
           $oneRecord = [
             'gallery_id' => $galleryId,
             'last_transfer_date' => date('Y.m.d'),
             'service_code' => $serviceCode,
-            'size' => $gallInfo['size'],
+            'size' => (int) $gallInfo['size'],
           ];
           if ($cdnModel->save($oneRecord)) {
             $oneRecord['last_transfer_date'] = date('d.m.Y');

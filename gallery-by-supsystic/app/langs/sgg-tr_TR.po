@@ -1030,11 +1030,6 @@ msgstr "Resimlerinizi Instagram Ortam Kitaplığı'ndan yükleyin"
 msgid "Upload from Instagram"
 msgstr "Instagram'dan yükleyin"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr ""
-"Mesajınız başarılı bir şekilde iletilmiştir. En kısa zamanda size geri dönüş "
-"yapacağız."
-
 msgid "Step-by-step Tutorial"
 msgstr "Adım Adım Öğretici"
 

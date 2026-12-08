@@ -830,9 +830,6 @@ msgstr "حمل صورك من مكتبة الصور للانستغرام"
 msgid "Upload from Instagram"
 msgstr "تحميل من إينستاجرام"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "تم  إرسال رسالتك بنجاح . سوف نتصل بك قريبا "
-
 msgid "Step-by-step Tutorial"
 msgstr "تعليم خطوة بخطوة"
 

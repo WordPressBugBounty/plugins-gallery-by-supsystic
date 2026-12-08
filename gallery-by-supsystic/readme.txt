@@ -4,7 +4,7 @@ Tags: photo gallery, image gallery, masonry gallery, gallery slider, carousel sl
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.3
-Stable tag: 1.23.1
+Stable tag: 1.23.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -224,6 +224,17 @@ Please report security issues through the [Patchstack Vulnerability Disclosure P
 == Changelog ==
 
 = 2026 =
+
+= 1.23.2 — December 8, 2026 =
+
+* New: Apply settings in the gallery list: give many galleries the look of one gallery or saved preset in one step, and undo it in one click.
+* Fixed: Save in the gallery settings keeps the Posts settings of PRO: the post feed stays on with its style and contents.
+* Fixed: The PRO lightbox features (download button, video popups, filters) start on themes that load their own older jQuery.
+* Fixed: In Before / After slides the After image lies exactly over the Before one, also in the Framed style and with themes that resize images.
+* Fixed: Carousels and sliders show the images in the order you set on the Images page.
+* Fixed: Clone in the gallery editor asks again whether to copy the images, and makes the copy.
+* Improved: Current PRO plans on the Overview page: 1 year or Lifetime, for 1, up to 5 or up to 100 sites.
+* General code improvements.
 
 = 1.23.1 — November 25, 2026 =
 

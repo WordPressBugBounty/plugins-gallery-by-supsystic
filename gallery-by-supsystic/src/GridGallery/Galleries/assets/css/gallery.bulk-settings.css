@@ -1,0 +1,492 @@
+/* Gallery list: Apply settings dialog and the undo bar (gallery.bulk-settings.js). Colors of the new settings UI. */
+
+.sgg-bulk,
+.sgg-bulk-undo {
+  --sgg-b-ink: #0f172a;
+  --sgg-b-text: #334155;
+  --sgg-b-muted: #64748b;
+  --sgg-b-line: #e2e8f0;
+  --sgg-b-surface: #f8fafc;
+  --sgg-b-accent: #0e8a93;
+  --sgg-b-accent-soft: #e6f6f7;
+  --sgg-b-danger: #b42318;
+  --sgg-b-danger-soft: #fef3f2;
+}
+
+.sgg-bulk[hidden],
+.sgg-bulk [hidden],
+.sgg-bulk-undo[hidden],
+.sgg-bulk-undo [hidden] {
+  display: none !important;
+}
+
+body.sgg-bulk-open {
+  overflow: hidden;
+}
+
+/* ---------- Undo bar above the list ---------- */
+.sgg-bulk-undo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--sgg-b-line);
+  border-left: 3px solid var(--sgg-b-accent);
+  border-radius: 8px;
+  background: var(--sgg-b-surface);
+  color: var(--sgg-b-text);
+  font-size: 13px;
+}
+.sgg-bulk-undo > .fa {
+  color: var(--sgg-b-accent);
+}
+.sgg-bulk-undo .sgg-bulk-undo-text {
+  flex: 1 1 260px;
+}
+.sgg-bulk-undo .button-link {
+  color: var(--sgg-b-muted);
+  text-decoration: underline;
+}
+.sgg-bulk-undo.is-busy {
+  opacity: 0.7;
+}
+.sgg-bulk-undo.is-done {
+  border-left-color: #16a34a;
+}
+
+/* ---------- Dialog ---------- */
+.sgg-bulk {
+  position: fixed;
+  inset: 0;
+  z-index: 100050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.sgg-bulk *,
+.sgg-bulk *:before,
+.sgg-bulk *:after {
+  box-sizing: border-box;
+}
+.sgg-bulk-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+}
+.sgg-bulk-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 620px;
+  max-height: calc(100vh - 32px);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.45);
+  color: var(--sgg-b-text);
+  font-size: 13px;
+  line-height: 1.5;
+  outline: none;
+}
+
+.sgg-bulk-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--sgg-b-line);
+}
+.sgg-bulk-icon {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sgg-b-accent-soft);
+  color: var(--sgg-b-accent);
+  font-size: 16px;
+}
+.sgg-bulk-head > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sgg-bulk-head h2 {
+  margin: 0;
+  padding: 0;
+  color: var(--sgg-b-ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sgg-bulk-head p {
+  margin: 2px 0 0;
+  color: var(--sgg-b-muted);
+}
+.sgg-bulk-x {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sgg-b-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+.sgg-bulk-x:hover,
+.sgg-bulk-x:focus {
+  background: var(--sgg-b-surface);
+  color: var(--sgg-b-ink);
+}
+
+.sgg-bulk-body {
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+.sgg-bulk-step + .sgg-bulk-step {
+  margin-top: 18px;
+}
+.sgg-bulk-step h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--sgg-b-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sgg-bulk-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--sgg-b-accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Segmented control: a gallery or a preset */
+.sgg-bulk-seg {
+  display: inline-flex;
+  margin: 0 0 10px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--sgg-b-surface);
+  border: 1px solid var(--sgg-b-line);
+}
+.sgg-bulk-seg label {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+.sgg-bulk .sgg-bulk-seg input[type="radio"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.sgg-bulk-seg span {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 7px;
+  color: var(--sgg-b-muted);
+  font-weight: 600;
+}
+.sgg-bulk-seg label:has(input:checked) span,
+.sgg-bulk-seg input:checked + span {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  color: var(--sgg-b-ink);
+}
+.sgg-bulk-seg input:focus-visible + span {
+  outline: 2px solid var(--sgg-b-accent);
+  outline-offset: 1px;
+}
+
+.sgg-bulk .sgg-bulk-select {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--sgg-b-line);
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--sgg-b-ink);
+  font-size: 13px;
+}
+.sgg-bulk .sgg-bulk-select:focus {
+  border-color: var(--sgg-b-accent);
+  box-shadow: 0 0 0 1px var(--sgg-b-accent);
+  outline: none;
+}
+.sgg-bulk-hint {
+  margin: 6px 0 0;
+  color: var(--sgg-b-muted);
+  font-size: 12px;
+}
+.sgg-bulk-hint:empty {
+  display: none;
+}
+
+/* Scope choice cards */
+.sgg-bulk-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sgg-bulk-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--sgg-b-line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.sgg-bulk-choice:hover {
+  border-color: var(--sgg-b-accent);
+}
+.sgg-bulk-choice:has(input:checked) {
+  border-color: var(--sgg-b-accent);
+  background: var(--sgg-b-accent-soft);
+}
+.sgg-bulk-choice.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.sgg-bulk-choice.is-disabled:hover {
+  border-color: var(--sgg-b-line);
+}
+.sgg-bulk .sgg-bulk-choice input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: inline-block;
+  flex: 0 0 16px;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  margin: 2px 0 0 !important;
+  padding: 0;
+  border: 1.5px solid #94a3b8;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: none;
+  opacity: 1 !important;
+  cursor: pointer;
+}
+.sgg-bulk .sgg-bulk-choice input[type="radio"]:checked {
+  border-color: var(--sgg-b-accent);
+  background: radial-gradient(circle, var(--sgg-b-accent) 0 4px, #fff 4.5px);
+}
+.sgg-bulk .sgg-bulk-choice input[type="radio"]:checked::before {
+  content: none;
+}
+.sgg-bulk .sgg-bulk-choice input[type="radio"]:focus-visible {
+  outline: 2px solid var(--sgg-b-accent);
+  outline-offset: 2px;
+}
+.sgg-bulk-choice span {
+  display: grid;
+  gap: 1px;
+}
+.sgg-bulk-choice strong {
+  color: var(--sgg-b-ink);
+}
+.sgg-bulk-choice small {
+  color: var(--sgg-b-muted);
+  font-size: 12px;
+}
+
+/* Plan: who gets the settings, who is skipped */
+.sgg-bulk-plan {
+  margin-top: 10px;
+}
+.sgg-bulk-plan:empty {
+  display: none;
+}
+.sgg-bulk-plan.is-loading {
+  opacity: 0.5;
+}
+.sgg-bulk-plan-main,
+.sgg-bulk-result-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--sgg-b-accent-soft);
+  color: var(--sgg-b-ink);
+  font-weight: 600;
+}
+.sgg-bulk-plan-main .fa,
+.sgg-bulk-result-main .fa {
+  color: var(--sgg-b-accent);
+}
+.sgg-bulk-plan-main.is-empty {
+  background: var(--sgg-b-surface);
+}
+.sgg-bulk-plan-main.is-empty .fa {
+  color: var(--sgg-b-muted);
+}
+.sgg-bulk-skipped {
+  margin-top: 8px;
+}
+.sgg-bulk-skipped summary {
+  color: var(--sgg-b-muted);
+  cursor: pointer;
+}
+.sgg-bulk-skip {
+  max-height: 160px;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--sgg-b-line);
+  border-radius: 8px;
+  list-style: none;
+}
+.sgg-bulk-skip li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--sgg-b-line);
+}
+.sgg-bulk-skip li:first-child {
+  border-top: 0;
+}
+.sgg-bulk-skip em {
+  color: var(--sgg-b-muted);
+  font-style: normal;
+}
+.sgg-bulk-skip li span:last-child {
+  color: var(--sgg-b-muted);
+  text-align: right;
+}
+.sgg-bulk-error {
+  margin: 0 0 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--sgg-b-danger-soft);
+  color: var(--sgg-b-danger);
+}
+
+/* The old admin styles make every paragraph of the plugin one line */
+.sgg-bulk p,
+.sgg-bulk-undo .sgg-bulk-undo-text {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal !important;
+}
+
+/* What is copied, what is kept */
+.sgg-bulk-note {
+  margin-top: 18px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--sgg-b-surface);
+}
+.sgg-bulk-note p {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--sgg-b-text);
+  font-size: 12px;
+}
+.sgg-bulk-note p + p {
+  margin-top: 4px;
+}
+.sgg-bulk-note p > span {
+  display: block;
+  min-width: 0;
+}
+.sgg-bulk-note strong {
+  margin-right: 3px;
+}
+.sgg-bulk-note .fa {
+  flex: 0 0 14px;
+  margin-top: 3px;
+  color: var(--sgg-b-accent);
+}
+
+/* Progress */
+.sgg-bulk-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--sgg-b-line);
+}
+.sgg-bulk-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--sgg-b-accent);
+  transition: width 0.25s ease;
+}
+.sgg-bulk-status {
+  margin: 10px 0 0;
+  color: var(--sgg-b-muted);
+}
+
+.sgg-bulk-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--sgg-b-line);
+  background: var(--sgg-b-surface);
+  border-radius: 0 0 12px 12px;
+}
+.sgg-bulk-foot .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin: 0;
+  border-radius: 8px;
+}
+.sgg-bulk-foot .button-primary:disabled {
+  opacity: 0.55;
+}
+
+#sgg-bulk-open {
+  align-items: center;
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .sgg-bulk-choices {
+    grid-template-columns: 1fr;
+  }
+  .sgg-bulk-head,
+  .sgg-bulk-body,
+  .sgg-bulk-foot {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .sgg-bulk-foot {
+    flex-wrap: wrap;
+  }
+}

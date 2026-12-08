@@ -2245,9 +2245,6 @@ msgstr ""
 msgid "Your host does not support the minimum requirements:"
 msgstr ""
 
-msgid "Your message successfully send. We contact you soon."
-msgstr ""
-
 msgid "Your premium support is expired in ' ~ days ~ ' days"
 msgstr ""
 

@@ -1492,9 +1492,6 @@ msgstr ""
 msgid "Save in %"
 msgstr ""
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "A sua mensagem foi enviada. Entraremos em contacto brevemente."
-
 msgid "Start step-by-step tutorial"
 msgstr ""
 

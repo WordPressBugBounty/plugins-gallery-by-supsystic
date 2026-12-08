@@ -988,9 +988,6 @@ msgstr "Nahrát obrázky z knihovny médií Instagramu"
 msgid "Upload from Instagram"
 msgstr "Nahrát z Instagramu"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "Vaše zpráva byla úspěšně odeslána. Brzy se vám ozveme."
-
 msgid "Step-by-step Tutorial"
 msgstr "Návod krok za krokem"
 

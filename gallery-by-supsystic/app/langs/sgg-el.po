@@ -2068,9 +2068,6 @@ msgstr ""
 msgid "Save in %"
 msgstr "Αποθήκευση"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr ""
-
 msgid "Start step-by-step tutorial"
 msgstr ""
 

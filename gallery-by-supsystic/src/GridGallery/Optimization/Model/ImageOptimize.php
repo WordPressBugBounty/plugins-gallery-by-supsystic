@@ -53,25 +53,41 @@ class GridGallery_Optimization_Model_ImageOptimize extends RscSgg_Mvc_Model
     if (!isset($assocArray['gallery_id'])) {
       return null;
     }
+    $galleryId = (int) $assocArray['gallery_id'];
+
+    // The query builder only puts quotes around a value: known columns only, each with its type, through
+    // $wpdb->insert / update (the service code is a key such as "tinypng")
+    $formats = [
+      'photo_count' => '%d',
+      'can_restore' => '%d',
+      'last_optimize_date' => '%s',
+      'service_code' => '%s',
+      'size' => '%d',
+      'optimized_size' => '%d',
+    ];
+    $row = [];
+    foreach ($formats as $column => $format) {
+      if (!array_key_exists($column, $assocArray)) {
+        continue;
+      }
+      $value = $assocArray[$column];
+      if ('service_code' === $column) {
+        $row[$column] = sanitize_key((string) $value);
+      } else {
+        $row[$column] = '%d' === $format ? (int) $value : (string) $value;
+      }
+    }
+    $rowFormats = array_values(array_intersect_key($formats, $row));
 
     // check for record Exists
-    $querySel = $this->getQueryBuilder()->select('gallery_id')->from($this->table)->where('gallery_id', '=', (int) $assocArray['gallery_id']);
+    $querySel = $this->getQueryBuilder()->select('gallery_id')->from($this->table)->where('gallery_id', '=', $galleryId);
     $optimizeRecords = $this->db->get_results($querySel->build());
 
     if (count($optimizeRecords) > 0) {
-      // update
-      $gallery_id = $assocArray['gallery_id'];
-      unset($assocArray['gallery_id']);
-
-      $queryUpdate = $this->getQueryBuilder()->update($this->table)->fields(array_keys($assocArray))->values(array_values($assocArray))->where('gallery_id', '=', (int) $gallery_id);
-
-      return $this->db->query($queryUpdate->build());
-    } else {
-      // insert
-      $queryInsert = $this->getQueryBuilder()->insertInto($this->table)->fields(array_keys($assocArray))->values(array_values($assocArray));
-
-      return $this->db->query($queryInsert->build());
+      return $row ? $this->db->update($this->table, $row, ['gallery_id' => $galleryId], $rowFormats, ['%d']) : false;
     }
+
+    return $this->db->insert($this->table, ['gallery_id' => $galleryId] + $row, array_merge(['%d'], $rowFormats));
   }
 
   public function removeByGalleryId($galleryId)

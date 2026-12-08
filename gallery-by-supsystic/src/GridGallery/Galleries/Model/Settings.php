@@ -146,14 +146,11 @@ class GridGallery_Galleries_Model_Settings extends GridGallery_Core_BaseModel
    */
   protected function insert($id, $data)
   {
-    $fields = [
-      'gallery_id' => $id,
-      'data' => serialize($data),
-    ];
+    // The settings go in as data, as in update(): a quote in a caption or CSS no longer breaks the insert
+    // (new galleries, clones)
+    $query = $this->getQueryBuilder()->insertInto($this->table)->fields('gallery_id', 'data')->values((int) $id, '%s');
 
-    $query = $this->getQueryBuilder()->insertInto($this->table)->fields(array_keys($fields))->values(array_values($fields));
-
-    if (false !== $this->db->query($query->build())) {
+    if (false !== $this->db->query($this->db->prepare($query->build(), serialize($data)))) {
       return true;
     }
 

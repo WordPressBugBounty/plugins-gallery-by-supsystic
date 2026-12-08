@@ -2491,24 +2491,30 @@ sggDataSelectorsCache.prototype.getFromArray = function (key) {
   Controller.prototype.initCloneButton = function () {
     var $cloneCreateButton = $('#ggCreateClone'),
       galleryId = parseInt(this.getParameterByName('gallery_id'), 10),
-      $modalTypeCloneSelector = $('#ggCloneTypeSelector'),
-      $cloneModalWindow = $('#ggCloneModalWndId');
+      $cloneModalWindow = $('#ggCloneModalWndId'),
+      cloneType = function () {
+        return $cloneModalWindow.find('input[name="ggCloneType"]:checked').val() || '';
+      };
 
     $cloneModalWindow.dialog({
       autoOpen: false,
       modal: true,
-      width: 350,
+      width: 420,
+      dialogClass: 'sgg-clone-dialog-wrap',
       buttons: [
         {
-          text: 'Cancel',
+          text: $cloneModalWindow.data('cancel') || 'Cancel',
           click: function () {
             $(this).dialog('close');
           },
         },
         {
           id: 'clone-type-button-ok',
-          text: 'Ok',
+          text: $cloneModalWindow.data('ok') || 'Clone',
           click: function () {
+            if (!cloneType()) {
+              return;
+            }
             if ($cloneCreateButton.attr('disabled') != 'disabled') {
               $cloneCreateButton.attr('disabled', 'disabled');
               app.Loader.show($('#ggMsgCloningGallery').val());
@@ -2516,7 +2522,7 @@ sggDataSelectorsCache.prototype.getFromArray = function (key) {
                 module: 'galleries',
                 action: 'clone',
                 gallery_id: galleryId,
-                clone_type: $modalTypeCloneSelector.val(),
+                clone_type: cloneType(),
               });
 
               cloneRequest
@@ -2528,7 +2534,7 @@ sggDataSelectorsCache.prototype.getFromArray = function (key) {
                     }
                     $.jGrowl(message);
                   } else {
-                    window.location = $cloneCreateButton.attr('data-url') + '&oldGalleryId=' + galleryId + '&gallery_id=' + response.newGalleryId + '&clone_type=' + $modalTypeCloneSelector.val();
+                    window.location = $cloneCreateButton.attr('data-url') + '&oldGalleryId=' + galleryId + '&gallery_id=' + response.newGalleryId + '&clone_type=' + cloneType();
                   }
 
                   $cloneCreateButton.removeAttr('disabled');
@@ -2544,20 +2550,22 @@ sggDataSelectorsCache.prototype.getFromArray = function (key) {
         },
       ],
     });
-    var $cloneModalBtnOk = $('#clone-type-button-ok');
+    var $cloneModalBtnOk = $('#clone-type-button-ok'),
+      syncCloneButton = function () {
+        $cloneModalBtnOk.prop('disabled', !cloneType()).toggleClass('ui-state-disabled', !cloneType());
+      };
 
-    $modalTypeCloneSelector
-      .on('change', function () {
-        if ($(this).val() == 0) {
-          $cloneModalBtnOk.prop('disabled', true);
-        } else {
-          $cloneModalBtnOk.prop('disabled', false);
-        }
-      })
-      .trigger('change');
+    $cloneModalWindow.on('change', 'input[name="ggCloneType"]', syncCloneButton);
 
+    // Every clone starts with a choice: with or without the images
     $cloneCreateButton.on('click', function (event) {
       event.preventDefault();
+      var $types = $cloneModalWindow.find('input[name="ggCloneType"]').prop('checked', false);
+      // The settings page draws the radios with iCheck: its boxes follow the inputs only on update
+      if ($.fn.iCheck) {
+        $types.iCheck('update');
+      }
+      syncCloneButton();
       $cloneModalWindow.dialog('open');
     });
   };
@@ -2973,8 +2981,14 @@ sggDataSelectorsCache.prototype.getFromArray = function (key) {
       // The Posts jqGrid table is rendered by the base layout's separate
       // {% block table %} (outside .settings-wrap), which leaves it out of
       // the same scroll/height container as the other tabs. Move it inside
-      // so it behaves like the rest of the tab content.
-      $('[data-tab="posts"]').appendTo('.settings-wrap');
+      // so it behaves like the rest of the tab content. Only what is outside
+      // the settings form: the Posts settings of PRO (feed on/off, style,
+      // contents…) live in the form too, and out of it a Save dropped them.
+      $('[data-tab="posts"]')
+        .filter(function () {
+          return !$(this).closest('#form-settings').length;
+        })
+        .appendTo('.settings-wrap');
 
       controller = new Controller();
 

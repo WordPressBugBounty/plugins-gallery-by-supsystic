@@ -1860,10 +1860,6 @@ msgstr ""
 msgid "Save in %"
 msgstr ""
 
-msgid "Your message successfully send. We contact you soon."
-msgstr ""
-"Votre message a été envoyé avec succès. Nous communiquerons sous peu avec vous."
-
 msgid "Start step-by-step tutorial"
 msgstr ""
 

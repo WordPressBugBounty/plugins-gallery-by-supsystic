@@ -52,7 +52,13 @@
     function resetSelection() {
       $('#gg-check-all').prop('checked', false);
       $('#delete-group').attr('disabled', 'disabled');
+      $(document).trigger('sgg:galleries-selection');
     }
+
+    // Apply settings (gallery.bulk-settings.js) shows the list again after it changed galleries
+    $(document).on('sgg:galleries-refresh', function () {
+      fetchAndRender();
+    });
 
     function fetchAndRender() {
       $tbody.css('opacity', 0.5);
@@ -156,6 +162,7 @@
     function updateDeleteGroupButton() {
       var anyChecked = $tbody.find('.gg-row-checkbox:checked').length > 0;
       $('#delete-group').prop('disabled', !anyChecked);
+      $(document).trigger('sgg:galleries-selection');
     }
 
     $('#delete-group').on('click', function () {

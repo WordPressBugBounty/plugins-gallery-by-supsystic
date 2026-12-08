@@ -1932,9 +1932,6 @@ msgstr "Сохранить в Мб"
 msgid "Save in %"
 msgstr "Сохранить в %"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "Ваше сообщение успешно доставлено. Вскоре мы с вами свяжемся."
-
 msgid "Start step-by-step tutorial"
 msgstr "Пошаговая инструкция"
 

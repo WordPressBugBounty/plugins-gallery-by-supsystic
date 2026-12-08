@@ -1050,9 +1050,6 @@ msgstr "Instagram メディアライブラリーから画像をアップロー�
 msgid "Upload from Instagram"
 msgstr "Instagram からアップロード"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "メッセージは正常に送信されました。折り返しご連絡いたします。"
-
 msgid "Step-by-step Tutorial"
 msgstr "操作手順チュートリアル"
 

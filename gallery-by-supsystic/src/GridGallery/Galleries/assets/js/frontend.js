@@ -3271,9 +3271,19 @@
       self.openHashPopUp();
     }, 500);
 
+    // The PRO version listens for this event only after init() returns. jQuery 3 runs ready() callbacks later, but the
+    // jQuery 2 some themes load runs them at once on a ready page: then the event waits for the next turn.
+    var afterInitNow = true;
     $(document).ready(function () {
-      $(document).trigger('GalleryAfterInit', self);
+      if (afterInitNow) {
+        setTimeout(function () {
+          $(document).trigger('GalleryAfterInit', self);
+        }, 0);
+      } else {
+        $(document).trigger('GalleryAfterInit', self);
+      }
     });
+    afterInitNow = false;
 
     var galleryId = this.$container.attr('data-gg-id'),
       openByLinkRegexp = new RegExp('#gg-open-' + galleryId + '(\\-([\\d]+))*$');

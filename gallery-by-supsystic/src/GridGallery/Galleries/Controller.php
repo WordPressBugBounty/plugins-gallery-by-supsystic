@@ -38,6 +38,11 @@ class GridGallery_Galleries_Controller extends GridGallery_Core_BaseController
       'saveUiStateAction',
       'importSettingsAction',
       'cloneAction',
+      'bulkSettingsSourcesAction',
+      'bulkSettingsPlanAction',
+      'bulkSettingsApplyAction',
+      'bulkSettingsUndoAction',
+      'bulkSettingsKeepAction',
       'createDefaultGallerySettingsAction',
       'removeDefaultGallerySettingsAction',
       // Preview writes the preview post; the notice actions update options.
@@ -104,6 +109,7 @@ class GridGallery_Galleries_Controller extends GridGallery_Core_BaseController
       'perPage' => $perPage,
       'sort' => $sort,
       'dir' => $dir,
+      'bulkUndo' => $this->bulkUndoInfo(new GridGallery_Galleries_Model_BulkSettings()),
     ]);
   }
 
@@ -1911,6 +1917,156 @@ class GridGallery_Galleries_Controller extends GridGallery_Core_BaseController
       }
     }
     return $this->response(RscSgg_Http_Response::AJAX, $result);
+  }
+
+  /**
+   * Apply settings (gallery list): the galleries and saved presets to copy from, and the last apply that can be undone.
+   * @param RscSgg_Http_Request $request
+   * @return RscSgg_Http_Response
+   */
+  public function bulkSettingsSourcesAction(RscSgg_Http_Request $request)
+  {
+    $model = new GridGallery_Galleries_Model_BulkSettings();
+
+    return $this->response(RscSgg_Http_Response::AJAX, $this->getSuccessResponseData('', [
+      'galleries' => array_values($model->getGalleries()),
+      'presets' => $model->getPresets(),
+      'undo' => $this->bulkUndoInfo($model),
+    ]));
+  }
+
+  /**
+   * Apply settings: which galleries get the settings and which are skipped (another type, the source itself).
+   * @param RscSgg_Http_Request $request
+   * @return RscSgg_Http_Response
+   */
+  public function bulkSettingsPlanAction(RscSgg_Http_Request $request)
+  {
+    $model = new GridGallery_Galleries_Model_BulkSettings();
+    $source = $this->bulkSource($model, $request);
+    if (!$source) {
+      return $this->response(RscSgg_Http_Response::AJAX, $this->getErrorResponseData($this->translate('The gallery or preset to copy the settings from was not found.')));
+    }
+    $ids = $request->post->get('scope') === 'all' ? array_keys($model->getGalleries()) : $this->bulkIds($request);
+    $plan = $model->plan($source, $ids);
+
+    return $this->response(RscSgg_Http_Response::AJAX, $this->getSuccessResponseData('', [
+      'source' => ['kind' => $source['kind'], 'id' => $source['id'], 'title' => $source['title'], 'type' => $source['type']],
+      'apply' => $plan['apply'],
+      'skip' => $plan['skip'],
+      'batch' => GridGallery_Galleries_Model_BulkSettings::BATCH,
+    ]));
+  }
+
+  /**
+   * Apply settings: one batch of galleries. The first batch is sent without a token and starts a new undo.
+   * @param RscSgg_Http_Request $request
+   * @return RscSgg_Http_Response
+   */
+  public function bulkSettingsApplyAction(RscSgg_Http_Request $request)
+  {
+    $model = new GridGallery_Galleries_Model_BulkSettings();
+    $source = $this->bulkSource($model, $request);
+    if (!$source) {
+      return $this->response(RscSgg_Http_Response::AJAX, $this->getErrorResponseData($this->translate('The gallery or preset to copy the settings from was not found.')));
+    }
+    $token = (string) $request->post->get('token', '');
+    if ($token === '') {
+      $token = $model->start($source);
+    }
+    $result = $model->apply($source, $this->bulkIds($request), $token);
+    if ($result === null) {
+      return $this->response(RscSgg_Http_Response::AJAX, $this->getErrorResponseData($this->translate('Another apply of settings was started meanwhile. Reload the page and try again.')));
+    }
+    $this->bulkCleanCache($result['applied']);
+
+    return $this->response(RscSgg_Http_Response::AJAX, $this->getSuccessResponseData('', [
+      'token' => $token,
+      'applied' => $result['applied'],
+      'skip' => $result['skip'],
+    ]));
+  }
+
+  /**
+   * Undo of the last apply: one batch of galleries gets its settings back.
+   * @param RscSgg_Http_Request $request
+   * @return RscSgg_Http_Response
+   */
+  public function bulkSettingsUndoAction(RscSgg_Http_Request $request)
+  {
+    $model = new GridGallery_Galleries_Model_BulkSettings();
+    $result = $model->undo((string) $request->post->get('token', ''));
+    if ($result === null) {
+      return $this->response(RscSgg_Http_Response::AJAX, $this->getErrorResponseData($this->translate('There is nothing to undo. Reload the page to see the current state.')));
+    }
+    $this->bulkCleanCache($result['restored']);
+
+    return $this->response(RscSgg_Http_Response::AJAX, $this->getSuccessResponseData('', $result));
+  }
+
+  /**
+   * Keeps the changes of the last apply: the undo data is dropped.
+   * @param RscSgg_Http_Request $request
+   * @return RscSgg_Http_Response
+   */
+  public function bulkSettingsKeepAction(RscSgg_Http_Request $request)
+  {
+    (new GridGallery_Galleries_Model_BulkSettings())->forgetUndo();
+
+    return $this->response(RscSgg_Http_Response::AJAX, $this->getSuccessResponseData());
+  }
+
+  /**
+   * @param GridGallery_Galleries_Model_BulkSettings $model
+   * @param RscSgg_Http_Request $request
+   * @return array|null
+   */
+  protected function bulkSource($model, RscSgg_Http_Request $request)
+  {
+    $kind = $request->post->get('source_kind');
+
+    return $model->getSource(is_scalar($kind) ? (string) $kind : '', (int) $request->post->get('source_id'));
+  }
+
+  /**
+   * @param RscSgg_Http_Request $request
+   * @return int[]
+   */
+  protected function bulkIds(RscSgg_Http_Request $request)
+  {
+    $ids = $request->post->get('ids', []);
+
+    return array_values(array_filter(array_map('intval', is_array($ids) ? $ids : []), function ($id) {
+      return $id > 0;
+    }));
+  }
+
+  /**
+   * @param GridGallery_Galleries_Model_BulkSettings $model
+   * @return array|null
+   */
+  protected function bulkUndoInfo($model)
+  {
+    $undo = $model->getUndo();
+    if (!$undo) {
+      return null;
+    }
+    $undo['date'] = wp_date(get_option('date_format') . ' ' . get_option('time_format'), $undo['time']);
+
+    return $undo;
+  }
+
+  /**
+   * @param int[] $ids
+   */
+  protected function bulkCleanCache(array $ids)
+  {
+    $galleries = $this->getEnvironment()->getModule('galleries');
+    if ($galleries && method_exists($galleries, 'cleanCache')) {
+      foreach ($ids as $id) {
+        $galleries->cleanCache((int) $id);
+      }
+    }
   }
 
   public function createDefaultGallerySettingsAction(RscSgg_Http_Request $request)

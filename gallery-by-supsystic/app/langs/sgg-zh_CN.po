@@ -2478,9 +2478,6 @@ msgstr "您确定要离开而不保存吗？"
 msgid "Your host does not support the minimum requirements:"
 msgstr "你的主机不支持最低要求:"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "您的邮件成功发送。我们尽快与您联系。"
-
 msgid "Your premium support is expired in ' ~ days ~ ' days"
 msgstr "您享受技术支持还剩 ‘ ~ days ~ ‘ 天"
 

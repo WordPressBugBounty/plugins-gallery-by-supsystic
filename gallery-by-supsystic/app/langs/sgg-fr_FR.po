@@ -2601,9 +2601,6 @@ msgstr "Modifications non sauvegardées, vous voulez vraiment quitter?"
 msgid "Your host does not support the minimum requirements:"
 msgstr "Votre serveur ne supporte pas les minimum exigés:"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "Message envoyé. Nous vous contacteron rapidement."
-
 msgid "Your premium support is expired in ' ~ days ~ ' days"
 msgstr "Votre support premium  expire dans ' ~ days ~ ' jours"
 

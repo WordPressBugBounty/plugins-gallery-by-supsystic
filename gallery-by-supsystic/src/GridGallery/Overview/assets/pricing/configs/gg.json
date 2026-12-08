@@ -1,0 +1,47 @@
+{
+  "plugin": "gg",
+  "product": "Photo Gallery PRO",
+  "current": "gg",
+  "coupon": "",
+  "currency": "$",
+  "defaultTier": 1,
+  "bundle": true,
+  "tiers": {
+    "1": {
+      "year": {
+        "price": 49,
+        "pid": 190,
+        "renew": 39
+      },
+      "life": {
+        "price": 129,
+        "pid": 24153,
+        "updates": 39
+      }
+    },
+    "5": {
+      "year": {
+        "price": 99,
+        "pid": 680,
+        "renew": 79
+      },
+      "life": {
+        "price": 249,
+        "pid": 24155,
+        "updates": 79
+      }
+    },
+    "100": {
+      "year": {
+        "price": 249,
+        "pid": 682,
+        "renew": 199
+      },
+      "life": {
+        "price": 499,
+        "pid": 24156,
+        "updates": 199
+      }
+    }
+  }
+}

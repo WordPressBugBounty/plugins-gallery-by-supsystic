@@ -1793,9 +1793,6 @@ msgstr "Gespaarte Größe in MB"
 msgid "Save in %"
 msgstr "Einspaarung in %"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "Message erfolgreich versendet. Wir melden uns bald."
-
 msgid "Start step-by-step tutorial"
 msgstr "Step-by-Step Anleitung"
 

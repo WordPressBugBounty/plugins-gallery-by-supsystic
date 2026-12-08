@@ -1243,3 +1243,56 @@
 .sgg-btn-underline {
   box-shadow: inset 0 -2px 0 currentColor;
 }
+
+/* ---------- Clone dialog: with or without the images ---------- */
+.sgg-clone-dialog-wrap .sgg-clone-intro {
+  margin: 0 0 12px;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sgg-clone-dialog-wrap .sgg-clone-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sgg-clone-dialog-wrap .sgg-clone-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.sgg-clone-dialog-wrap .sgg-clone-option:hover {
+  border-color: #0e8a93;
+}
+.sgg-clone-dialog-wrap .sgg-clone-option:has(input:checked) {
+  border-color: #0e8a93;
+  background: #e6f6f7;
+}
+.sgg-clone-dialog-wrap .sgg-clone-option input[type="radio"] {
+  margin: 2px 0 0;
+}
+.sgg-clone-dialog-wrap .sgg-clone-option-text {
+  display: grid;
+  gap: 2px;
+}
+.sgg-clone-dialog-wrap .sgg-clone-option-text strong {
+  color: #0f172a;
+  font-size: 13px;
+}
+.sgg-clone-dialog-wrap .sgg-clone-option-text small {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.sgg-clone-dialog-wrap .ui-dialog-buttonpane button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

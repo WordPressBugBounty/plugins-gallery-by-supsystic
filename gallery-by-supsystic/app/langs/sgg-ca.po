@@ -2595,9 +2595,6 @@ msgstr "Els teus canvis no han estat guardats."
 msgid "Your host does not support the minimum requirements:"
 msgstr "El teu host no té suport pels requeriments mínims:"
 
-msgid "Your message successfully send. We contact you soon."
-msgstr "El teu missatge ha estat enviat amb èxit. Et contactarem en breus."
-
 msgid "Your premium support is expired in ' ~ days ~ ' days"
 msgstr "El teu suport premium expira en ‘ ~ dies ~ ‘ dies"
 
